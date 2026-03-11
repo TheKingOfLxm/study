@@ -1,0 +1,20 @@
+{
+  "name": "learning-app",
+  "version": "1.0.0",
+  "description": "学霸小助手 - 四年级学生学习应用",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently \"pnpm --filter frontend dev\" \"pnpm --filter backend dev\"",
+    "dev:frontend": "pnpm --filter frontend dev",
+    "dev:backend": "pnpm --filter backend dev",
+    "build": "pnpm --filter frontend build",
+    "start": "node backend/src/server.js",
+    "install:all": "pnpm install"
+  },
+  "keywords": ["vue3", "education", "learning"],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

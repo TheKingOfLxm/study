@@ -1,0 +1,323 @@
+/* 儿童友好的配色方案 */
+:root {
+  /* 主色：明亮欢快 */
+  --el-color-primary: #FF6B6B;
+  --el-color-primary-light-3: #FF8E8E;
+  --el-color-primary-light-5: #FFB1B1;
+  --el-color-primary-light-7: #FFD4D4;
+  --el-color-primary-light-8: #FFE7E7;
+  --el-color-primary-light-9: #FFF3F3;
+  --el-color-primary-dark-2: #E55555;
+
+  /* 辅助色 */
+  --secondary-color: #4ECDC4;
+  --accent-color: #FFE66D;
+  --info-color: #95E1D3;
+  --success-color: #88D8B0;
+  --warning-color: #FFCC5C;
+
+  /* 背景 */
+  --bg-color: #FFF9F0;
+  --card-bg: #FFFFFF;
+
+  /* 字体 - 比成人应用大20% */
+  --font-size-base: 18px;
+  --font-size-lg: 22px;
+  --font-size-xl: 26px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-size: var(--font-size-base);
+  background-color: var(--bg-color);
+  color: #333;
+  line-height: 1.6;
+}
+
+#app {
+  min-height: 100vh;
+}
+
+/* 卡片样式 */
+.card {
+  background: var(--card-bg);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+}
+
+/* 按钮样式 */
+.el-button {
+  border-radius: 12px;
+  font-weight: 600;
+  padding: 12px 24px;
+  font-size: var(--font-size-base);
+}
+
+/* 输入框样式 */
+.el-input__inner {
+  border-radius: 12px;
+  font-size: var(--font-size-base);
+  padding: 12px 16px;
+}
+
+/* 动画效果 */
+@keyframes bounce-in {
+  0% {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.bounce-in {
+  animation: bounce-in 0.5s ease;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+
+.shake {
+  animation: shake 0.4s ease;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.pulse {
+  animation: pulse 0.6s ease;
+}
+
+/* 积分样式 */
+.points-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #FFE66D 0%, #FFCC5C 100%);
+  color: #8B4513;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-weight: bold;
+  font-size: var(--font-size-lg);
+  box-shadow: 0 2px 8px rgba(255, 204, 92, 0.4);
+}
+
+/* 勋章样式 */
+.badge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 20px;
+}
+
+.badge-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+  background: linear-gradient(135deg, #FFF9F0 0%, #FFFFFF 100%);
+  border-radius: 20px;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.badge-item:hover {
+  transform: scale(1.05);
+}
+
+.badge-item.locked {
+  filter: grayscale(100%);
+  opacity: 0.6;
+}
+
+.badge-icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+}
+
+.badge-name {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.badge-desc {
+  font-size: 14px;
+  color: #999;
+}
+
+/* 打卡按钮样式 */
+.check-in-btn {
+  background: linear-gradient(135deg, #4ECDC4 0%, #44A08D 100%);
+  border: none;
+  color: white;
+  border-radius: 50px;
+  padding: 16px 32px;
+  font-size: var(--font-size-lg);
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(78, 205, 196, 0.4);
+}
+
+.check-in-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(78, 205, 196, 0.5);
+}
+
+.check-in-btn:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* 学科卡片样式 */
+.subject-card {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.subject-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  opacity: 0.1;
+  z-index: 0;
+}
+
+.subject-card.chinese::before {
+  background: linear-gradient(135deg, #FF6B6B 0%, #FF8E8E 100%);
+}
+
+.subject-card.math::before {
+  background: linear-gradient(135deg, #4ECDC4 0%, #44A08D 100%);
+}
+
+.subject-card.english::before {
+  background: linear-gradient(135deg, #FFE66D 0%, #FFCC5C 100%);
+}
+
+.subject-icon {
+  font-size: 64px;
+  margin-bottom: 16px;
+}
+
+.subject-title {
+  font-size: var(--font-size-xl);
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.subject-desc {
+  color: #666;
+  font-size: var(--font-size-base);
+}
+
+/* 单词卡片样式 */
+.word-card {
+  perspective: 1000px;
+  cursor: pointer;
+}
+
+.word-card-inner {
+  position: relative;
+  width: 100%;
+  height: 200px;
+  transition: transform 0.6s;
+  transform-style: preserve-3d;
+}
+
+.word-card.flipped .word-card-inner {
+  transform: rotateY(180deg);
+}
+
+.word-card-front,
+.word-card-back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.word-card-back {
+  transform: rotateY(180deg);
+  background: linear-gradient(135deg, #FFE66D 0%, #FFCC5C 100%);
+}
+
+.word-text {
+  font-size: 36px;
+  font-weight: bold;
+  margin-bottom: 12px;
+}
+
+.word-phonetic {
+  font-size: 18px;
+  color: #666;
+  margin-bottom: 8px;
+}
+
+.word-translation {
+  font-size: 24px;
+  color: #333;
+}
+
+.speaker-btn {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 50%;
+  transition: background 0.3s ease;
+}
+
+.speaker-btn:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .badge-grid {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 12px;
+  }
+
+  .subject-icon {
+    font-size: 48px;
+  }
+
+  .subject-title {
+    font-size: var(--font-size-lg);
+  }
+}
