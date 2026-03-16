@@ -7,6 +7,7 @@ const ZHIPU_API_KEY = process.env.ZHIPU_API_KEY || '';
 
 // 模型成本配置（每1M tokens价格，单位：元）
 const MODEL_COSTS = {
+  'glm-4.7-flash': 0,  // 免费模型
   'glm-4-flash': 0.1,
   'glm-4': 0.5,
   'glm-4-plus': 1.5,
@@ -152,7 +153,7 @@ export async function callZhipuAI(options = {}) {
     prompt,
     systemPrompt = '',
     temperature = 0.7,
-    model = 'glm-4-flash',
+    model = 'glm-4.7-flash',  // 默认使用免费模型
     maxTokens = 1024,
     timeout = 5000,
     retryCount = 2,
@@ -256,7 +257,7 @@ export async function streamZhipuAI(options = {}, onChunk) {
     prompt,
     systemPrompt = '',
     temperature = 0.7,
-    model = 'glm-4-flash',
+    model = 'glm-4.7-flash',  // 默认使用免费模型
     timeout = 10000
   } = options;
 
@@ -394,18 +395,8 @@ function simulateAIResponse(prompt) {
  * @returns {string} 模型名称
  */
 export function selectModel(taskType = 'default', complexity = 1) {
-  // 简单任务使用flash模型（快速且便宜）
-  if (complexity <= 2 || taskType === 'chat') {
-    return 'glm-4-flash';
-  }
-
-  // 中等复杂任务使用标准模型
-  if (complexity <= 4) {
-    return 'glm-4';
-  }
-
-  // 高复杂任务使用plus模型
-  return 'glm-4-plus';
+  // 统一使用免费的GLM-4.7-Flash模型
+  return 'glm-4.7-flash';
 }
 
 export default {

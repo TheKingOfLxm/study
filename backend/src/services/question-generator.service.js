@@ -373,7 +373,7 @@ export async function validateSingleQuestion(question, subject, grade) {
     const response = await callZhipuAI({
       prompt: prompt.user,
       systemPrompt: prompt.system,
-      model: 'glm-4-flash',
+      model: 'glm-4.7-flash',
       temperature: 0.3,
       responseFormat: 'json',
       timeout: 5000
@@ -408,7 +408,7 @@ export async function analyzeWrongQuestion(options = {}) {
     const response = await callZhipuAI({
       prompt: prompt.user,
       systemPrompt: prompt.system,
-      model: 'glm-4',
+      model: 'glm-4.7-flash',  // 使用免费模型
       temperature: 0.5,
       responseFormat: 'json',
       timeout: 8000
