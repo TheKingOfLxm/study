@@ -124,8 +124,18 @@ const rules = {
 }
 
 const handleRegister = async () => {
-  const valid = await formRef.value.validate()
-  if (!valid) return
+  if (!formRef.value) {
+    console.error('表单引用不存在')
+    ElMessage.error('表单初始化失败，请刷新页面重试')
+    return
+  }
+
+  try {
+    await formRef.value.validate()
+  } catch (error) {
+    console.error('表单验证失败:', error)
+    return
+  }
 
   loading.value = true
 
@@ -136,12 +146,21 @@ const handleRegister = async () => {
       nickname: form.nickname || form.username
     })
 
+    if (!res || !res.token) {
+      throw new Error('注册响应格式错误')
+    }
+
     userStore.setToken(res.token)
     userStore.setUser(res.user)
 
-    ElMessage.success(res.message)
-    router.push('/')
+    ElMessage.success(res.message || '注册成功')
+    
+    // 延迟跳转，确保状态已保存
+    setTimeout(() => {
+      router.push('/')
+    }, 100)
   } catch (error) {
+    console.error('注册失败:', error)
     // Error already handled
   } finally {
     loading.value = false

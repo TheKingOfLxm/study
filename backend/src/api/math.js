@@ -1,19 +1,60 @@
 import express from 'express';
 import { authenticateToken } from './auth.js';
 import { getDatabase } from '../config/database.js';
+import { adaptByGrade, generateMathByGrade } from '../middleware/grade.js';
+import { generateMathQuestions as aiGenerateMathQuestions } from '../services/question-generator.service.js';
 
 const router = express.Router();
 
 // 生成口算题
-router.get('/calculation', authenticateToken, async (req, res) => {
+router.get('/calculation', authenticateToken, adaptByGrade, async (req, res) => {
   try {
-    const { count = 10, difficulty = 1 } = req.query;
+    // 优先使用用户年级对应的难度
+    let { count = 10, difficulty, grade, useAI = 'false' } = req.query;
+    difficulty = difficulty || req.gradeDifficulty || 1;
+    const userGrade = req.userGrade || parseInt(grade) || 1;
 
+    // 如果启用AI且难度足够高，尝试使用AI生成
+    if (useAI === 'true' && difficulty >= 2) {
+      try {
+        const aiProblems = await aiGenerateMathQuestions({
+          grade: userGrade,
+          difficulty,
+          count: parseInt(count),
+          questionType: 'calculation',
+          useCache: true,
+          userData: {}
+        });
+
+        // 添加竖式格式数据
+        const problemsWithVertical = aiProblems.map((p, i) => ({
+          ...p,
+          id: i + 1,
+          vertical: generateVerticalFormat(p.num1, p.num2, p.operation)
+        }));
+
+        return res.json({
+          problems: problemsWithVertical,
+          grade: userGrade,
+          difficulty,
+          generatedBy: 'AI'
+        });
+      } catch (aiError) {
+        console.warn('AI生成失败，使用传统方式:', aiError.message);
+        // 降级到传统生成方式
+      }
+    }
+
+    // 传统生成方式（保留原逻辑作为降级方案）
     const problems = [];
     const operations = ['+', '-'];
 
+    // 根据难度和年级确定运算类型
     if (difficulty >= 2) operations.push('*');
     if (difficulty >= 4) operations.push('/');
+
+    // 根据年级调整数字范围
+    const numRange = getNumberRangeByGrade(userGrade);
 
     for (let i = 0; i < parseInt(count); i++) {
       const op = operations[Math.floor(Math.random() * operations.length)];
@@ -21,23 +62,23 @@ router.get('/calculation', authenticateToken, async (req, res) => {
 
       switch (op) {
         case '+':
-          num1 = Math.floor(Math.random() * (difficulty * 10)) + 1;
-          num2 = Math.floor(Math.random() * (difficulty * 10)) + 1;
+          num1 = Math.floor(Math.random() * numRange.max) + numRange.min;
+          num2 = Math.floor(Math.random() * numRange.max) + numRange.min;
           answer = num1 + num2;
           break;
         case '-':
-          num1 = Math.floor(Math.random() * (difficulty * 10)) + 10;
-          num2 = Math.floor(Math.random() * num1);
+          num1 = Math.floor(Math.random() * numRange.max) + numRange.min + 5;
+          num2 = Math.floor(Math.random() * Math.min(num1, numRange.max));
           answer = num1 - num2;
           break;
         case '*':
-          num1 = Math.floor(Math.random() * (difficulty * 5)) + 1;
+          num1 = Math.floor(Math.random() * numRange.multiplyMax) + 1;
           num2 = Math.floor(Math.random() * 9) + 1;
           answer = num1 * num2;
           break;
         case '/':
           num2 = Math.floor(Math.random() * 9) + 1;
-          answer = Math.floor(Math.random() * (difficulty * 5)) + 1;
+          answer = Math.floor(Math.random() * numRange.multiplyMax) + 1;
           num1 = num2 * answer;
           break;
       }
@@ -47,16 +88,158 @@ router.get('/calculation', authenticateToken, async (req, res) => {
         num1,
         num2,
         operation: op,
-        answer
+        answer,
+        // 竖式格式数据
+        vertical: generateVerticalFormat(num1, num2, op)
       });
     }
 
-    res.json({ problems });
+    res.json({
+      problems,
+      grade: userGrade,
+      difficulty,
+      generatedBy: 'Traditional'
+    });
   } catch (error) {
     console.error('生成口算题错误:', error);
     res.status(500).json({ error: '生成口算题失败' });
   }
 });
+
+// AI生成口算题（新接口）
+router.get('/calculation/ai', authenticateToken, adaptByGrade, async (req, res) => {
+  try {
+    let { count = 10, difficulty, grade } = req.query;
+    difficulty = difficulty || req.gradeDifficulty || 1;
+    const userGrade = req.userGrade || parseInt(grade) || 1;
+
+    // 获取用户历史数据（用于个性化）
+    const db = await getDatabase();
+    const userStats = db.prepare(`
+      SELECT
+        COUNT(*) as total_attempts,
+        SUM(CASE WHEN score >= 80 THEN 1 ELSE 0 END) as good_attempts
+      FROM study_records
+      WHERE user_id = ? AND subject = 'math' AND type = 'calculation'
+    `).get(req.userId);
+
+    const accuracyRate = userStats?.total_attempts > 0
+      ? userStats.good_attempts / userStats.total_attempts
+      : 0.5;
+
+    // 获取薄弱知识点
+    const weakPoints = [];
+    if (accuracyRate < 0.6) {
+      weakPoints.push('基础计算');
+    }
+
+    const aiProblems = await aiGenerateMathQuestions({
+      grade: userGrade,
+      difficulty,
+      count: parseInt(count),
+      questionType: 'calculation',
+      weakPoints,
+      useCache: true,
+      userData: { accuracyRate }
+    });
+
+    // 添加竖式格式数据
+    const problemsWithVertical = aiProblems.map((p, i) => ({
+      ...p,
+      id: i + 1,
+      vertical: generateVerticalFormat(p.num1, p.num2, p.operation)
+    }));
+
+    res.json({
+      problems: problemsWithVertical,
+      grade: userGrade,
+      difficulty,
+      generatedBy: 'AI',
+      personalized: {
+        accuracyRate: Math.round(accuracyRate * 100) + '%',
+        adjusted: weakPoints.length > 0
+      }
+    });
+
+  } catch (error) {
+    console.error('[AI] 生成口算题错误:', error);
+    res.status(500).json({ error: 'AI生成口算题失败' });
+  }
+});
+
+/**
+ * 根据年级获取数字范围
+ */
+function getNumberRangeByGrade(grade) {
+  const ranges = {
+    1: { min: 1, max: 20, multiplyMax: 5 },
+    2: { min: 1, max: 20, multiplyMax: 9 },
+    3: { min: 1, max: 100, multiplyMax: 9 },
+    4: { min: 1, max: 100, multiplyMax: 12 },
+    5: { min: 1, max: 100, multiplyMax: 20 },
+    6: { min: 1, max: 100, multiplyMax: 20 }
+  };
+  return ranges[grade] || ranges[1];
+}
+
+/**
+ * 生成竖式格式数据
+ */
+function generateVerticalFormat(num1, num2, operation) {
+  const format = {
+    num1: num1.toString(),
+    num2: num2.toString(),
+    operation: operation,
+    // 计算进位标记
+    carries: [],
+    // 计算借位标记
+    borrows: []
+  };
+
+  // 加法进位计算
+  if (operation === '+') {
+    let sum = num1 + num2;
+    let carry = 0;
+    let str1 = num1.toString();
+    let str2 = num2.toString();
+
+    for (let i = 0; i < Math.max(str1.length, str2.length); i++) {
+      const digit1 = parseInt(str1[str1.length - 1 - i]) || 0;
+      const digit2 = parseInt(str2[str2.length - 1 - i]) || 0;
+      const digitSum = digit1 + digit2 + carry;
+
+      if (digitSum >= 10) {
+        format.carries.push({
+          position: i,
+          value: 1
+        });
+        carry = 1;
+      } else {
+        carry = 0;
+      }
+    }
+  }
+
+  // 减法借位计算
+  if (operation === '-') {
+    let str1 = num1.toString();
+    let str2 = num2.toString();
+
+    for (let i = 0; i < str2.length; i++) {
+      const digit1 = parseInt(str1[str1.length - 1 - i]) || 0;
+      const digit2 = parseInt(str2[str2.length - 1 - i]) || 0;
+
+      if (digit1 < digit2) {
+        format.borrows.push({
+          position: i,
+          value: 10
+        });
+      }
+    }
+  }
+
+  return format;
+}
 
 // 提交口算答案
 router.post('/calculation/submit', authenticateToken, async (req, res) => {
@@ -89,8 +272,8 @@ router.post('/calculation/submit', authenticateToken, async (req, res) => {
     const db = await getDatabase();
     db.prepare(`
       INSERT INTO study_records (user_id, subject, type, score, correct, time_spent, exp_gained)
-      VALUES (?, 'math', 'calculation', ?, ?, ?, ?, ?)
-    `).run(req.userId, score, isPerfect ? 1 : 0, total * 0.5, expGained);
+      VALUES (?, 'math', 'calculation', ?, ?, ?, ?)
+    `).run(req.userId, score, isPerfect ? 1 : 0, Math.round(total * 0.5), expGained);
 
     const treasureDrop = Math.random() < 0.3;
 

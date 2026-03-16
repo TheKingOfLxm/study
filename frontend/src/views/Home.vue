@@ -33,6 +33,7 @@
             <template #dropdown>
               <el-dropdown-menu>
                 <el-dropdown-item command="profile">个人中心</el-dropdown-item>
+                <el-dropdown-item command="parent">家长端</el-dropdown-item>
                 <el-dropdown-item command="settings">设置</el-dropdown-item>
                 <el-dropdown-item command="logout" divided>退出登录</el-dropdown-item>
               </el-dropdown-menu>
@@ -178,6 +179,36 @@
           </div>
         </div>
       </section>
+
+      <!-- 更多功能 -->
+      <section class="more-features-section">
+        <h2 class="section-title">更多功能</h2>
+        <div class="feature-grid">
+          <router-link to="/ranking" class="feature-card card ranking">
+            <div class="feature-icon">🏆</div>
+            <div class="feature-title">排行榜</div>
+            <div class="feature-desc">看看谁是学习达人</div>
+          </router-link>
+
+          <router-link to="/pk/lobby" class="feature-card card pk">
+            <div class="feature-icon">⚔️</div>
+            <div class="feature-title">PK对战</div>
+            <div class="feature-desc">挑战好友一决高下</div>
+          </router-link>
+
+          <router-link to="/wrong-questions" class="feature-card card wrong">
+            <div class="feature-icon">📝</div>
+            <div class="feature-title">错题本</div>
+            <div class="feature-desc">攻克薄弱知识点</div>
+          </router-link>
+
+          <router-link to="/membership" class="feature-card card vip">
+            <div class="feature-icon">💎</div>
+            <div class="feature-title">会员中心</div>
+            <div class="feature-desc">解锁更多特权</div>
+          </router-link>
+        </div>
+      </section>
     </main>
 
     <!-- 进化对话框 -->
@@ -269,6 +300,9 @@ const handleCommand = (command) => {
   switch (command) {
     case 'profile':
       router.push('/profile')
+      break
+    case 'parent':
+      router.push('/parent/dashboard')
       break
     case 'settings':
       router.push('/settings')
@@ -695,6 +729,67 @@ onMounted(async () => {
   font-weight: bold;
 }
 
+.more-features-section {
+  margin-top: 32px;
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.feature-card {
+  padding: 24px;
+  text-align: center;
+  text-decoration: none;
+  color: inherit;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.feature-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+}
+
+.feature-card.ranking {
+  background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+  color: white;
+}
+
+.feature-card.pk {
+  background: linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%);
+  color: white;
+}
+
+.feature-card.wrong {
+  background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+  color: white;
+}
+
+.feature-card.vip {
+  background: linear-gradient(135deg, #60A5FA 0%, #3B82F6 100%);
+  color: white;
+}
+
+.feature-icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+}
+
+.feature-title {
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+.feature-desc {
+  font-size: 14px;
+  opacity: 0.9;
+}
+
 .evolution-content {
   display: flex;
   flex-direction: column;
@@ -758,6 +853,10 @@ onMounted(async () => {
 
   .subject-grid {
     grid-template-columns: 1fr;
+  }
+
+  .feature-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 </style>

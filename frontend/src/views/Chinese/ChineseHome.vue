@@ -79,7 +79,25 @@
     <!-- 成语学习模式 -->
     <transition name="fade" mode="out-in">
       <div v-if="currentMode === 'idioms'" key="idioms" class="content-section">
-        <div v-loading="loading" class="idioms-container">
+        <!-- AI Loading for Fill-in Quiz -->
+        <div v-if="aiLoading" class="ai-loading-wrapper">
+          <AILoading state="generating" :show-progress="false" />
+        </div>
+
+        <!-- AI Question Card -->
+        <div v-else-if="showAIQuestion && aiQuestionData" class="ai-question-wrapper">
+          <div class="ai-fill-badge">
+            <span class="badge-icon">✨</span>
+            <span>AI 智能填空</span>
+          </div>
+          <AIQuestionCard
+            :question="aiQuestionData"
+            @submit="handleAISubmit"
+            @next="handleNextAIQuestion"
+          />
+        </div>
+
+        <div v-else v-loading="loading" class="idioms-container">
           <div class="idiom-stats">
             <div class="stat-item">
               <div class="stat-value">{{ idioms.length }}</div>
@@ -214,9 +232,12 @@
 import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import api from '@/utils/api'
+import AILoading from '@/components/common/AILoading.vue'
+import AIQuestionCard from '@/components/common/AIQuestionCard.vue'
 
 const currentMode = ref('poems')
 const loading = ref(false)
+const aiLoading = ref(false)
 
 // 古诗相关
 const poems = ref([])
@@ -228,6 +249,8 @@ const poemDialogVisible = ref(false)
 const selectedPoem = ref(null)
 const quizMode = ref(false)
 const quizAnswers = ref({ title: '', author: '', content: '' })
+const showAIQuestion = ref(false)
+const aiQuestionData = ref(null)
 
 // 成语相关
 const idioms = ref([])
@@ -305,8 +328,37 @@ const submitPoemQuiz = async () => {
   }
 }
 
-const startIdiomQuiz = () => {
-  ElMessage.info('成语测试功能即将推出')
+const startIdiomQuiz = async () => {
+  aiLoading.value = true
+
+  try {
+    const res = await api.post('/ai/generate-question', {
+      subject: 'chinese',
+      type: 'idiom-fill',
+      grade: 4,
+      difficulty: 2,
+      count: 1
+    })
+
+    setTimeout(() => {
+      aiLoading.value = false
+      aiQuestionData.value = res.data.questions?.[0]
+      showAIQuestion.value = true
+    }, 1500)
+  } catch (error) {
+    aiLoading.value = false
+    ElMessage.error('生成题目失败')
+  }
+}
+
+const handleAISubmit = (result) => {
+  ElMessage.success('答案已提交！')
+  // Handle answer submission
+}
+
+const handleNextAIQuestion = async () => {
+  // Generate next AI question
+  await startIdiomQuiz()
 }
 
 const getResultMessage = () => {
@@ -680,5 +732,33 @@ onMounted(() => {
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;
+}
+
+/* AI Loading Wrapper */
+.ai-loading-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 400px;
+}
+
+/* AI Fill Badge */
+.ai-fill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  color: white;
+  padding: 8px 20px;
+  border-radius: 20px;
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 12px rgba(240, 147, 251, 0.4);
+}
+
+.ai-question-wrapper {
+  max-width: 800px;
+  margin: 0 auto;
 }
 </style>

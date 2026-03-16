@@ -35,7 +35,9 @@
       "Bash(curl -s -w \"\\\\n%{http_code}\\\\n\" http://localhost:3000/api/v1/chinese/poems)",
       "Bash(curl -s -w \"\\\\n%{http_code}\\\\n\" http://localhost:3000/api/v1/pet/status)",
       "Bash(curl -s -w \"\\\\n%{http_code}\\\\n\" http://localhost:3000/api/v1/challenge/weekly)",
-      "Bash(npm run:*)"
+      "Bash(npm run:*)",
+      "WebSearch",
+      "Bash(find d:/toy/backend/src -type f -name *.js)"
     ]
   }
 }

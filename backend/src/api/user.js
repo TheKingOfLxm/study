@@ -304,4 +304,53 @@ router.get('/stats', authenticateToken, async (req, res) => {
   }
 });
 
+// 获取学习统计（用于个人中心）
+router.get('/study-stats', authenticateToken, async (req, res) => {
+  try {
+    const db = await getDatabase();
+    
+    const totalStats = db.prepare(`
+      SELECT
+        COUNT(*) as total,
+        SUM(CASE WHEN correct = 1 THEN 1 ELSE 0 END) as correct
+      FROM study_records
+      WHERE user_id = ?
+    `).get(req.userId);
+
+    res.json({
+      totalRecords: totalStats.total || 0,
+      correctRecords: totalStats.correct || 0,
+      accuracy: totalStats.total ? Math.round((totalStats.correct / totalStats.total) * 100) : 0
+    });
+  } catch (error) {
+    console.error('获取学习统计错误:', error);
+    res.status(500).json({ error: '获取学习统计失败' });
+  }
+});
+
+// 获取最近学习记录
+router.get('/recent-records', authenticateToken, async (req, res) => {
+  try {
+    const db = await getDatabase();
+    
+    const records = db.prepare(`
+      SELECT
+        id,
+        subject,
+        question_type as type,
+        score,
+        created_at
+      FROM study_records
+      WHERE user_id = ?
+      ORDER BY created_at DESC
+      LIMIT 10
+    `).all(req.userId);
+
+    res.json({ records: records || [] });
+  } catch (error) {
+    console.error('获取学习记录错误:', error);
+    res.status(500).json({ error: '获取学习记录失败' });
+  }
+});
+
 export default router;

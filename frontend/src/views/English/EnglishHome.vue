@@ -112,7 +112,25 @@
     <!-- 单词测试模式 -->
     <transition name="fade" mode="out-in">
       <div v-if="currentMode === 'quiz'" key="quiz" class="content-section">
-        <div v-if="!quizStarted" class="quiz-setup">
+        <!-- AI Loading -->
+        <div v-if="aiLoading" class="ai-loading-wrapper">
+          <AILoading state="generating" :show-progress="false" />
+        </div>
+
+        <!-- AI Question Display -->
+        <div v-else-if="showAIQuestion && aiQuestionData" class="ai-question-wrapper">
+          <div class="ai-quiz-badge">
+            <span class="badge-icon">✨</span>
+            <span>AI 生成题目</span>
+          </div>
+          <AIQuestionCard
+            :question="aiQuestionData"
+            @submit="handleAISubmit"
+            @next="handleNextAIQuestion"
+          />
+        </div>
+
+        <div v-else-if="!quizStarted" class="quiz-setup">
           <div class="setup-card">
             <h2>单词测试</h2>
             <p class="setup-desc">检验你的单词掌握程度</p>
@@ -347,9 +365,12 @@ import { ref, onMounted, computed } from 'vue'
 import { ElMessage } from 'element-plus'
 import { VideoPlay } from '@element-plus/icons-vue'
 import api from '@/utils/api'
+import AILoading from '@/components/common/AILoading.vue'
+import AIQuestionCard from '@/components/common/AIQuestionCard.vue'
 
 const currentMode = ref('cards')
 const loading = ref(false)
+const aiLoading = ref(false)
 
 // 单词卡片相关
 const words = ref([])
@@ -375,6 +396,8 @@ const currentQuizOptions = ref([])
 const resultDialogVisible = ref(false)
 const quizResult = ref(null)
 const wrongWords = ref([])
+const showAIQuestion = ref(false)
+const aiQuestionData = ref(null)
 
 // 每日单词相关
 const dailyWords = ref([])
@@ -433,16 +456,44 @@ const getDifficultyText = (level) => {
 
 // 测试相关方法
 const startQuiz = async () => {
+  aiLoading.value = true
+
   try {
-    // 获取单词用于测试
-    const res = await api.get('/english/words', {
-      params: { limit: quizCount.value }
+    // Call AI API to generate quiz questions
+    const res = await api.post('/ai/generate-question', {
+      subject: 'english',
+      type: quizType.value === 'spelling' ? 'word-spelling' : 'word-translation',
+      grade: 4,
+      difficulty: 2,
+      count: quizCount.value
     })
-    quizWords.value = res.data.words.sort(() => Math.random() - 0.5)
-    currentQuizIndex.value = 0
-    quizStarted.value = true
-    setupQuizQuestion()
+
+    setTimeout(async () => {
+      aiLoading.value = false
+
+      // Use AI generated questions if available
+      if (res.data.questions && res.data.questions.length > 0) {
+        quizWords.value = res.data.questions
+        showAIQuestion.value = true
+        aiQuestionData.value = res.data.questions[0]
+      } else {
+        // Fallback to regular words
+        try {
+          const wordRes = await api.get('/english/words', {
+            params: { limit: quizCount.value }
+          })
+          quizWords.value = (wordRes.data.words || []).sort(() => Math.random() - 0.5)
+        } catch (e) {
+          quizWords.value = []
+        }
+      }
+
+      currentQuizIndex.value = 0
+      quizStarted.value = true
+      setupQuizQuestion()
+    }, 1500)
   } catch (error) {
+    aiLoading.value = false
     ElMessage.error('获取测试题失败')
   }
 }
@@ -551,6 +602,20 @@ const getResultMessage = () => {
   if (score >= 80) return '很棒！继续加油！'
   if (score >= 60) return '不错，再接再厉！'
   return '再试一次吧！💪'
+}
+
+const handleAISubmit = (result) => {
+  // Handle AI question submission
+  if (currentQuizIndex.value < quizWords.value.length - 1) {
+    currentQuizIndex.value++
+    aiQuestionData.value = quizWords.value[currentQuizIndex.value]
+  } else {
+    submitQuiz()
+  }
+}
+
+const handleNextAIQuestion = () => {
+  handleAISubmit()
 }
 
 // 每日单词
@@ -1157,5 +1222,33 @@ onMounted(() => {
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;
+}
+
+/* AI Loading Wrapper */
+.ai-loading-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 400px;
+}
+
+/* AI Quiz Badge */
+.ai-quiz-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+  color: white;
+  padding: 8px 20px;
+  border-radius: 20px;
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 12px rgba(17, 153, 142, 0.4);
+}
+
+.ai-question-wrapper {
+  max-width: 800px;
+  margin: 0 auto;
 }
 </style>

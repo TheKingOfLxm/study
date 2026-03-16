@@ -255,13 +255,47 @@ export async function seedDatabase() {
     db.run('INSERT INTO badges (name, description, icon, condition_type, condition_value, points_reward, rarity) VALUES (?, ?, ?, ?, ?, ?, ?)', b);
   });
 
-  // 古诗
+  // 古诗 - 大幅扩充
   const poems = [
+    // 一年级难度
     ['静夜思', '李白', '唐', '床前明月光，疑是地上霜。举头望明月，低头思故乡。', '看见月光，思乡之情油然而生。', 1],
     ['春晓', '孟浩然', '唐', '春眠不觉晓，处处闻啼鸟。夜来风雨声，花落知多少。', '春天的早晨，鸟儿啼叫，花儿飘落。', 1],
-    ['登鹳雀楼', '王之涣', '唐', '白日依山尽，黄河入海流。欲穷千里目，更上一层楼。', '登高望远，心胸开阔。', 1],
+    ['悯农', '李绅', '唐', '锄禾日当午，汗滴禾下土。谁知盘中餐，粒粒皆辛苦。', '农民种田的辛苦。', 1],
+    ['咏鹅', '骆宾王', '唐', '鹅鹅鹅，曲项向天歌。白毛浮绿水，红掌拨清波。', '描写鹅在水中游动的样子。', 1],
+    ['画', '王维', '唐', '远看山有色，近听水无声。春去花还在，人来鸟不惊。', '描绘一幅美丽的山水画。', 1],
+    ['草', '白居易', '唐', '离离原上草，一岁一枯荣。野火烧不尽，春风吹又生。', '草的生命力顽强。', 1],
+    ['寻隐者不遇', '贾岛', '唐', '松下问童子，言师采药去。只在此山中，云深不知处。', '寻访隐士未遇。', 1],
+    ['池上', '白居易', '唐', '小娃撑小艇，偷采白莲回。不解藏踪迹，浮萍一道开。', '小孩偷采莲花的情景。', 1],
+    
+    // 二年级难度
+    ['登鹳雀楼', '王之涣', '唐', '白日依山尽，黄河入海流。欲穷千里目，更上一层楼。', '登高望远，心胸开阔。', 2],
     ['江雪', '柳宗元', '唐', '千山鸟飞绝，万径人踪灭。孤舟蓑笠翁，独钓寒江雪。', '雪景中独自垂钓的老人。', 2],
-    ['悯农', '李绅', '唐', '锄禾日当午，汗滴禾下土。谁知盘中餐，粒粒皆辛苦。', '农民种田的辛苦。', 1]
+    ['望庐山瀑布', '李白', '唐', '日照香炉生紫烟，遥看瀑布挂前川。飞流直下三千尺，疑是银河落九天。', '庐山瀑布的壮观景象。', 2],
+    ['早发白帝城', '李白', '唐', '朝辞白帝彩云间，千里江陵一日还。两岸猿声啼不住，轻舟已过万重山。', '乘船顺流而下的轻快。', 2],
+    ['赠汪伦', '李白', '唐', '李白乘舟将欲行，忽闻岸上踏歌声。桃花潭水深千尺，不及汪伦送我情。', '朋友之间的深厚情谊。', 2],
+    ['黄鹤楼送孟浩然之广陵', '李白', '唐', '故人西辞黄鹤楼，烟花三月下扬州。孤帆远影碧空尽，唯见长江天际流。', '送别友人的依依不舍。', 2],
+    ['绝句', '杜甫', '唐', '两个黄鹂鸣翠柳，一行白鹭上青天。窗含西岭千秋雪，门泊东吴万里船。', '春天的美好景色。', 2],
+    ['山行', '杜牧', '唐', '远上寒山石径斜，白云生处有人家。停车坐爱枫林晚，霜叶红于二月花。', '秋天枫叶的美丽。', 2],
+    
+    // 三年级难度
+    ['望天门山', '李白', '唐', '天门中断楚江开，碧水东流至此回。两岸青山相对出，孤帆一片日边来。', '天门山的雄伟景象。', 3],
+    ['饮湖上初晴后雨', '苏轼', '宋', '水光潋滟晴方好，山色空蒙雨亦奇。欲把西湖比西子，淡妆浓抹总相宜。', '西湖的美景。', 3],
+    ['惠崇春江晚景', '苏轼', '宋', '竹外桃花三两枝，春江水暖鸭先知。蒌蒿满地芦芽短，正是河豚欲上时。', '早春江边的景色。', 3],
+    ['题西林壁', '苏轼', '宋', '横看成岭侧成峰，远近高低各不同。不识庐山真面目，只缘身在此山中。', '从不同角度看事物。', 3],
+    ['游山西村', '陆游', '宋', '莫笑农家腊酒浑，丰年留客足鸡豚。山重水复疑无路，柳暗花明又一村。', '乡村的淳朴和美景。', 3],
+    ['晓出净慈寺送林子方', '杨万里', '宋', '毕竟西湖六月中，风光不与四时同。接天莲叶无穷碧，映日荷花别样红。', '夏日西湖的荷花美景。', 3],
+    ['枫桥夜泊', '张继', '唐', '月落乌啼霜满天，江枫渔火对愁眠。姑苏城外寒山寺，夜半钟声到客船。', '夜晚停船的孤寂。', 3],
+    ['清明', '杜牧', '唐', '清明时节雨纷纷，路上行人欲断魂。借问酒家何处有，牧童遥指杏花村。', '清明时节的景象。', 3],
+    
+    // 四年级难度
+    ['春夜喜雨', '杜甫', '唐', '好雨知时节，当春乃发生。随风潜入夜，润物细无声。', '春雨滋润万物。', 4],
+    ['江南春', '杜牧', '唐', '千里莺啼绿映红，水村山郭酒旗风。南朝四百八十寺，多少楼台烟雨中。', '江南春天的美景。', 4],
+    ['泊船瓜洲', '王安石', '宋', '京口瓜洲一水间，钟山只隔数重山。春风又绿江南岸，明月何时照我还。', '思念家乡。', 4],
+    ['秋夜将晓出篱门迎凉有感', '陆游', '宋', '三万里河东入海，五千仞岳上摩天。遗民泪尽胡尘里，南望王师又一年。', '忧国忧民的情怀。', 4],
+    ['示儿', '陆游', '宋', '死去元知万事空，但悲不见九州同。王师北定中原日，家祭无忘告乃翁。', '临终前的爱国情怀。', 4],
+    ['夏日绝句', '李清照', '宋', '生当作人杰，死亦为鬼雄。至今思项羽，不肯过江东。', '赞颂英雄气概。', 4],
+    ['竹石', '郑燮', '清', '咬定青山不放松，立根原在破岩中。千磨万击还坚劲，任尔东西南北风。', '竹子的坚韧品格。', 4],
+    ['石灰吟', '于谦', '明', '千锤万凿出深山，烈火焚烧若等闲。粉骨碎身全不怕，要留清白在人间。', '石灰的品格。', 4]
   ];
 
   poems.forEach(p => {
@@ -281,22 +315,99 @@ export async function seedDatabase() {
     db.run('INSERT INTO idioms (text, pinyin, explanation, example) VALUES (?, ?, ?, ?)', i);
   });
 
-  // 单词
+  // 单词 - 大幅扩充
   const words = [
-    ['apple', '苹果', '/ˈæpl/', 'I like to eat apples.', 'fruit', 1],
-    ['book', '书', '/bʊk/', 'This is my book.', 'object', 1],
-    ['cat', '猫', '/kæt/', 'The cat is cute.', 'animal', 1],
-    ['dog', '狗', '/dɒɡ/', 'I have a dog.', 'animal', 1],
-    ['happy', '快乐', '/ˈhæpi/', 'I am very happy.', 'emotion', 1],
-    ['school', '学校', '/skuːl/', 'I go to school every day.', 'place', 1],
-    ['teacher', '老师', '/ˈtiːtʃər/', 'She is my teacher.', 'person', 1],
-    ['friend', '朋友', '/frend/', 'He is my best friend.', 'person', 1],
-    ['water', '水', '/ˈwɔːtər/', 'Please give me some water.', 'drink', 1],
-    ['beautiful', '美丽的', '/ˈbjuːtɪfl/', 'The flower is beautiful.', 'adjective', 2]
+    // 基础单词 - 一年级
+    ['apple', '苹果', '/ˈæpl/', 'I like to eat apples.', 1, 'fruit'],
+    ['book', '书', '/bʊk/', 'This is my book.', 1, 'object'],
+    ['cat', '猫', '/kæt/', 'The cat is cute.', 1, 'animal'],
+    ['dog', '狗', '/dɒɡ/', 'I have a dog.', 1, 'animal'],
+    ['egg', '鸡蛋', '/eɡ/', 'I eat an egg for breakfast.', 1, 'food'],
+    ['fish', '鱼', '/fɪʃ/', 'The fish swims in the water.', 1, 'animal'],
+    ['girl', '女孩', '/ɡɜːrl/', 'She is a nice girl.', 1, 'person'],
+    ['hand', '手', '/hænd/', 'Wash your hands.', 1, 'body'],
+    ['ice', '冰', '/aɪs/', 'The ice is cold.', 1, 'nature'],
+    ['jump', '跳', '/dʒʌmp/', 'I can jump high.', 1, 'action'],
+    
+    // 常用单词 - 二年级
+    ['happy', '快乐', '/ˈhæpi/', 'I am very happy.', 1, 'emotion'],
+    ['school', '学校', '/skuːl/', 'I go to school every day.', 1, 'place'],
+    ['teacher', '老师', '/ˈtiːtʃər/', 'She is my teacher.', 1, 'person'],
+    ['friend', '朋友', '/frend/', 'He is my best friend.', 1, 'person'],
+    ['water', '水', '/ˈwɔːtər/', 'Please give me some water.', 1, 'drink'],
+    ['mother', '妈妈', '/ˈmʌðər/', 'My mother loves me.', 1, 'family'],
+    ['father', '爸爸', '/ˈfɑːðər/', 'My father is tall.', 1, 'family'],
+    ['sister', '姐妹', '/ˈsɪstər/', 'I have a sister.', 1, 'family'],
+    ['brother', '兄弟', '/ˈbrʌðər/', 'My brother is funny.', 1, 'family'],
+    ['house', '房子', '/haʊs/', 'This is my house.', 1, 'place'],
+    
+    // 进阶单词 - 三年级
+    ['beautiful', '美丽的', '/ˈbjuːtɪfl/', 'The flower is beautiful.', 2, 'adjective'],
+    ['computer', '电脑', '/kəmˈpjuːtər/', 'I use a computer.', 2, 'object'],
+    ['delicious', '美味的', '/dɪˈlɪʃəs/', 'The cake is delicious.', 2, 'adjective'],
+    ['elephant', '大象', '/ˈelɪfənt/', 'The elephant is big.', 2, 'animal'],
+    ['favorite', '最喜欢的', '/ˈfeɪvərɪt/', 'Blue is my favorite color.', 2, 'adjective'],
+    ['garden', '花园', '/ˈɡɑːrdn/', 'There are flowers in the garden.', 2, 'place'],
+    ['hospital', '医院', '/ˈhɑːspɪtl/', 'The doctor works in a hospital.', 2, 'place'],
+    ['important', '重要的', '/ɪmˈpɔːrtnt/', 'This is very important.', 2, 'adjective'],
+    ['journey', '旅程', '/ˈdʒɜːrni/', 'We had a long journey.', 2, 'noun'],
+    ['kitchen', '厨房', '/ˈkɪtʃɪn/', 'Mom cooks in the kitchen.', 2, 'place'],
+    
+    // 高级单词 - 四年级
+    ['adventure', '冒险', '/ədˈventʃər/', 'We had an exciting adventure.', 3, 'noun'],
+    ['bicycle', '自行车', '/ˈbaɪsɪkl/', 'I ride my bicycle to school.', 3, 'object'],
+    ['celebrate', '庆祝', '/ˈselɪbreɪt/', 'We celebrate birthdays.', 3, 'action'],
+    ['dictionary', '字典', '/ˈdɪkʃəneri/', 'Look it up in the dictionary.', 3, 'object'],
+    ['environment', '环境', '/ɪnˈvaɪrənmənt/', 'Protect the environment.', 3, 'noun'],
+    ['fantastic', '极好的', '/fænˈtæstɪk/', 'That is a fantastic idea!', 3, 'adjective'],
+    ['generous', '慷慨的', '/ˈdʒenərəs/', 'She is very generous.', 3, 'adjective'],
+    ['homework', '家庭作业', '/ˈhoʊmwɜːrk/', 'I finish my homework.', 3, 'noun'],
+    ['imagine', '想象', '/ɪˈmædʒɪn/', 'Imagine you can fly.', 3, 'action'],
+    ['knowledge', '知识', '/ˈnɑːlɪdʒ/', 'Knowledge is power.', 3, 'noun'],
+    
+    // 动物类
+    ['lion', '狮子', '/ˈlaɪən/', 'The lion is the king of animals.', 2, 'animal'],
+    ['monkey', '猴子', '/ˈmʌŋki/', 'The monkey is climbing the tree.', 2, 'animal'],
+    ['rabbit', '兔子', '/ˈræbɪt/', 'The rabbit has long ears.', 1, 'animal'],
+    ['tiger', '老虎', '/ˈtaɪɡər/', 'The tiger is strong.', 2, 'animal'],
+    ['panda', '熊猫', '/ˈpændə/', 'The panda eats bamboo.', 2, 'animal'],
+    ['bird', '鸟', '/bɜːrd/', 'The bird can fly.', 1, 'animal'],
+    ['horse', '马', '/hɔːrs/', 'The horse runs fast.', 2, 'animal'],
+    ['bear', '熊', '/ber/', 'The bear is sleeping.', 2, 'animal'],
+    
+    // 食物类
+    ['banana', '香蕉', '/bəˈnænə/', 'I like bananas.', 1, 'fruit'],
+    ['orange', '橙子', '/ˈɔːrɪndʒ/', 'The orange is sweet.', 1, 'fruit'],
+    ['bread', '面包', '/bred/', 'I eat bread for breakfast.', 1, 'food'],
+    ['milk', '牛奶', '/mɪlk/', 'Drink your milk.', 1, 'drink'],
+    ['rice', '米饭', '/raɪs/', 'We eat rice every day.', 1, 'food'],
+    ['chicken', '鸡肉', '/ˈtʃɪkɪn/', 'The chicken is delicious.', 1, 'food'],
+    ['vegetable', '蔬菜', '/ˈvedʒtəbl/', 'Eat more vegetables.', 2, 'food'],
+    ['chocolate', '巧克力', '/ˈtʃɑːklət/', 'I love chocolate.', 2, 'food'],
+    
+    // 颜色类
+    ['red', '红色', '/red/', 'The apple is red.', 1, 'color'],
+    ['blue', '蓝色', '/bluː/', 'The sky is blue.', 1, 'color'],
+    ['green', '绿色', '/ɡriːn/', 'The grass is green.', 1, 'color'],
+    ['yellow', '黄色', '/ˈjeloʊ/', 'The banana is yellow.', 1, 'color'],
+    ['black', '黑色', '/blæk/', 'The cat is black.', 1, 'color'],
+    ['white', '白色', '/waɪt/', 'The snow is white.', 1, 'color'],
+    ['purple', '紫色', '/ˈpɜːrpl/', 'I like purple flowers.', 2, 'color'],
+    ['pink', '粉色', '/pɪŋk/', 'The dress is pink.', 2, 'color'],
+    
+    // 数字类
+    ['one', '一', '/wʌn/', 'I have one book.', 1, 'number'],
+    ['two', '二', '/tuː/', 'I have two hands.', 1, 'number'],
+    ['three', '三', '/θriː/', 'There are three apples.', 1, 'number'],
+    ['four', '四', '/fɔːr/', 'I am four years old.', 1, 'number'],
+    ['five', '五', '/faɪv/', 'Give me five!', 1, 'number'],
+    ['ten', '十', '/ten/', 'I have ten fingers.', 1, 'number'],
+    ['hundred', '一百', '/ˈhʌndrəd/', 'One hundred students.', 2, 'number'],
+    ['thousand', '一千', '/ˈθaʊznd/', 'One thousand books.', 3, 'number']
   ];
 
   words.forEach(w => {
-    db.run('INSERT INTO words (word, translation, phonetic, example, category, difficulty) VALUES (?, ?, ?, ?, ?, ?)', w);
+    db.run('INSERT INTO words (word, translation, phonetic, example, difficulty, category) VALUES (?, ?, ?, ?, ?, ?)', w);
   });
 
   saveDatabase();
@@ -476,10 +587,23 @@ class Database {
       sql = sql.replace(/\?/g, () => {
         if (paramIndex < params.length) {
           const val = params[paramIndex++];
-          if (typeof val === 'string') {
-            return `'${val.replace(/'/g, "''")}'`;
+          if (val === null || val === undefined) {
+            return 'NULL';
           }
-          return val;
+          if (typeof val === 'string') {
+            // 转义单引号和反斜杠
+            const escaped = val
+              .replace(/\\/g, '\\\\')
+              .replace(/'/g, "''")
+              .replace(/\n/g, '\\n')
+              .replace(/\r/g, '\\r')
+              .replace(/\t/g, '\\t');
+            return `'${escaped}'`;
+          }
+          if (typeof val === 'boolean') {
+            return val ? '1' : '0';
+          }
+          return String(val);
         }
         return '?';
       });

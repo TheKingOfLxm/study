@@ -93,8 +93,18 @@ const rules = {
 }
 
 const handleLogin = async () => {
-  const valid = await formRef.value.validate()
-  if (!valid) return
+  if (!formRef.value) {
+    console.error('表单引用不存在')
+    ElMessage.error('表单初始化失败，请刷新页面重试')
+    return
+  }
+
+  try {
+    await formRef.value.validate()
+  } catch (error) {
+    console.error('表单验证失败:', error)
+    return
+  }
 
   loading.value = true
 
@@ -104,12 +114,21 @@ const handleLogin = async () => {
       password: form.password
     })
 
+    if (!res || !res.token) {
+      throw new Error('登录响应格式错误')
+    }
+
     userStore.setToken(res.token)
     userStore.setUser(res.user)
 
-    ElMessage.success(res.message)
-    router.push('/')
+    ElMessage.success(res.message || '登录成功')
+    
+    // 延迟跳转，确保状态已保存
+    setTimeout(() => {
+      router.push('/')
+    }, 100)
   } catch (error) {
+    console.error('登录失败:', error)
     // Error already handled by request interceptor
   } finally {
     loading.value = false

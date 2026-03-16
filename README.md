@@ -2,6 +2,21 @@
 
 > 让学习像玩游戏一样有趣！
 
+## 🚀 快速开始
+
+```bash
+# 一键启动（推荐）
+pnpm install && pnpm dev
+
+# 或分别启动
+cd backend && pnpm install && pnpm dev  # 终端1
+cd frontend && pnpm install && pnpm dev # 终端2
+```
+
+访问 http://localhost:5173 开始使用！
+
+---
+
 ## 项目简介
 
 一个**超有趣**的学习应用，整合语文、数学、英语三科，配合**RPG养成+虚拟宠物**系统，让孩子爱上学习！

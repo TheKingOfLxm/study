@@ -31,8 +31,13 @@
     <!-- 口算练习模式 -->
     <transition name="fade" mode="out-in">
       <div v-if="currentMode === 'calculation'" key="calculation" class="content-section">
+        <!-- AI Loading -->
+        <div v-if="aiLoading" class="ai-loading-wrapper">
+          <AILoading state="generating" :show-progress="false" />
+        </div>
+
         <!-- 未开始状态 -->
-        <div v-if="!quizStarted" class="setup-panel">
+        <div v-else-if="!quizStarted" class="setup-panel">
           <div class="setup-card">
             <h2>开始口算练习</h2>
 
@@ -93,6 +98,12 @@
 
           <!-- 题目卡片 -->
           <div class="problem-card">
+            <!-- AI Generated Badge -->
+            <div v-if="problems[currentIndex]?.isAIGenerated" class="ai-generated-badge">
+              <span class="badge-icon">✨</span>
+              <span>AI 智能出题</span>
+            </div>
+
             <div class="problem-display">
               <span class="number">{{ problems[currentIndex]?.num1 }}</span>
               <span class="operator">{{ getOperatorSymbol(problems[currentIndex]?.operation) }}</span>
@@ -161,7 +172,7 @@
     </transition>
 
     <!-- 口算结果弹窗 -->
-    <el-dialog v-model="resultDialogVisible" title="" width="60%" class="result-dialog">
+    <el-dialog v-model="resultDialogVisible" title="" width="80%" class="result-dialog">
       <div class="result-content">
         <div class="result-header">
           <div class="score-circle">
@@ -172,6 +183,17 @@
           <p class="result-stats">
             正确 {{ quizResult?.correct || 0 }} / {{ quizResult?.total || 0 }} 题
           </p>
+        </div>
+
+        <!-- AI Analysis Report -->
+        <div v-if="aiAnalysisData" class="ai-analysis-section">
+          <AIAnalysisReport
+            :analysis-data="aiAnalysisData"
+            @retry="handleRetryMistakes"
+            @continue="handleContinuePractice"
+            @practice="handleStartPractice"
+            @home="handleBackToHome"
+          />
         </div>
 
         <div class="result-details">
@@ -274,9 +296,13 @@ import { ref, onMounted, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
 import { ArrowRight } from '@element-plus/icons-vue'
 import api from '@/utils/api'
+import AILoading from '@/components/common/AILoading.vue'
+import AIQuestionCard from '@/components/common/AIQuestionCard.vue'
+import AIAnalysisReport from '@/components/common/AIAnalysisReport.vue'
 
 const currentMode = ref('calculation')
 const loading = ref(false)
+const aiLoading = ref(false)
 
 // 口算相关
 const quizStarted = ref(false)
@@ -294,6 +320,8 @@ const resultDialogVisible = ref(false)
 const quizResult = ref(null)
 const wrongAnswers = ref([])
 const answerInputRef = ref(null)
+const aiAnalysisVisible = ref(false)
+const aiAnalysisData = ref(null)
 
 // 应用题相关
 const wordProblems = ref([])
@@ -327,27 +355,42 @@ const formatTime = (seconds) => {
 }
 
 const startCalculation = async () => {
+  // Show AI loading
+  aiLoading.value = true
+
   try {
-    const res = await api.get('/math/calculation', {
-      params: { count: problemCount.value, difficulty: difficulty.value }
+    // Call AI API to generate questions
+    const res = await api.post('/ai/generate-question', {
+      subject: 'math',
+      type: 'calculation',
+      grade: 4,
+      difficulty: difficulty.value,
+      count: problemCount.value
     })
-    problems.value = res.data.problems
+
+    problems.value = res.data.questions || res.data.problems
     userAnswers.value = new Array(problemCount.value).fill('')
     currentIndex.value = 0
     skippedProblems.value = []
     elapsedTime.value = 0
-    quizStarted.value = true
 
-    // 启动计时器
-    timerInterval.value = setInterval(() => {
-      elapsedTime.value++
-    }, 1000)
+    // Hide AI loading and start quiz
+    setTimeout(() => {
+      aiLoading.value = false
+      quizStarted.value = true
 
-    // 聚焦输入框
-    nextTick(() => {
-      answerInputRef.value?.focus()
-    })
+      // 启动计时器
+      timerInterval.value = setInterval(() => {
+        elapsedTime.value++
+      }, 1000)
+
+      // 聚焦输入框
+      nextTick(() => {
+        answerInputRef.value?.focus()
+      })
+    }, 1500)
   } catch (error) {
+    aiLoading.value = false
     ElMessage.error('获取题目失败')
   }
 }
@@ -405,7 +448,8 @@ const submitCalculation = async () => {
     num2: p.num2,
     operation: p.operation,
     correctAnswer: p.answer,
-    userAnswer: userAnswers.value[i]
+    userAnswer: userAnswers.value[i],
+    isAIGenerated: p.isAIGenerated || false
   }))
 
   try {
@@ -415,20 +459,58 @@ const submitCalculation = async () => {
     // 收集错题
     wrongAnswers.value = res.data.results?.filter(r => !r.isCorrect) || []
 
+    // Generate AI analysis
+    await generateAIAnalysis(answers)
+
     resultDialogVisible.value = true
   } catch (error) {
     ElMessage.error('提交失败')
   }
 }
 
+const generateAIAnalysis = async (answers) => {
+  try {
+    const wrongQuestions = answers.filter(a => {
+      const correct = a.userAnswer == a.correctAnswer
+      return !correct
+    })
+
+    if (wrongQuestions.length > 0) {
+      const analysisRes = await api.post('/ai/analyze-wrong', {
+        wrongQuestions,
+        subject: 'math',
+        userId: 1 // Get from user store
+      })
+
+      aiAnalysisData.value = {
+        totalScore: quizResult.value.score,
+        accuracy: quizResult.value.correct / quizResult.value.total,
+        correctCount: quizResult.value.correct,
+        totalCount: quizResult.value.total,
+        totalTime: elapsedTime.value,
+        weakPoints: analysisRes.data.weakPoints || [],
+        errorTypes: analysisRes.data.errorTypes || [],
+        suggestions: analysisRes.data.overallAdvice || '继续努力！',
+        recommendedPractice: analysisRes.data.recommendations || [],
+        knowledgeStats: analysisRes.data.knowledgeStats || [],
+        completedCount: quizResult.value.total
+      }
+    }
+  } catch (error) {
+    console.error('AI analysis failed:', error)
+  }
+}
+
 const resetQuiz = () => {
   quizStarted.value = false
   resultDialogVisible.value = false
+  aiAnalysisVisible.value = false
   problems.value = []
   userAnswers.value = []
   currentIndex.value = 0
   elapsedTime.value = 0
   wrongAnswers.value = []
+  aiAnalysisData.value = null
 }
 
 const getResultTitle = () => {
@@ -485,6 +567,48 @@ const submitWordProblem = async () => {
 const closeWordProblem = () => {
   problemDialogVisible.value = false
   // 可以在这里刷新用户数据
+}
+
+// AI Analysis handlers
+const handleRetryMistakes = () => {
+  // Filter and retry wrong answers
+  const wrongProblems = problems.value.filter((p, i) => {
+    return wrongAnswers.value.some(w => w.id === p.id)
+  })
+
+  if (wrongProblems.length > 0) {
+    problems.value = wrongProblems
+    userAnswers.value = new Array(wrongProblems.length).fill('')
+    currentIndex.value = 0
+    resultDialogVisible.value = false
+    elapsedTime.value = 0
+
+    // Restart timer
+    timerInterval.value = setInterval(() => {
+      elapsedTime.value++
+    }, 1000)
+  }
+}
+
+const handleContinuePractice = () => {
+  resetQuiz()
+}
+
+const handleStartPractice = (practice) => {
+  // Start recommended practice
+  resultDialogVisible.value = false
+  problemCount.value = practice.questionCount
+  difficulty.value = practice.difficulty || difficulty.value
+  startCalculation()
+}
+
+const handleBackToHome = () => {
+  resetQuiz()
+}
+
+const showAIAnalysis = () => {
+  resultDialogVisible.value = false
+  aiAnalysisVisible.value = true
 }
 
 onMounted(() => {
@@ -1030,5 +1154,45 @@ onMounted(() => {
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;
+}
+
+/* AI Loading Wrapper */
+.ai-loading-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 500px;
+}
+
+/* AI Generated Badge */
+.ai-generated-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.badge-icon {
+  font-size: 16px;
+  animation: sparkle 1.5s ease-in-out infinite;
+}
+
+@keyframes sparkle {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.2) rotate(10deg); }
+}
+
+/* AI Analysis Section */
+.ai-analysis-section {
+  margin-top: 32px;
+  padding-top: 32px;
+  border-top: 2px solid #f0f0f0;
 }
 </style>

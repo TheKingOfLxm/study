@@ -1,0 +1,307 @@
+/* 学霸小助手项目设计令牌 */
+
+:root {
+  /* 品牌色 */
+  --brand-primary: #FF6B6B;
+  --brand-secondary: #4ECDC4;
+  --brand-accent: #FFE66D;
+
+  /* 功能页面配色 */
+  /* 家长端 - 专业蓝绿 */
+  --parent-primary: #409EFF;
+  --parent-secondary: #67C23A;
+  --parent-bg: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+
+  /* 排行榜 - 金色系 */
+  --ranking-primary: #FFD700;
+  --ranking-secondary: #FFA500;
+  --ranking-bg: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+
+  /* PK对战 - 科技紫 */
+  --pk-primary: #667eea;
+  --pk-secondary: #764ba2;
+  --pk-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+
+  /* 会员 - 钻石系 */
+  --member-primary: #B9F6FF;
+  --member-secondary: #722ED1;
+  --member-bg: linear-gradient(135deg, #B9F6FF 0%, #722ED1 100%);
+
+  /* 语义色 */
+  --color-success: #67c23a;
+  --color-warning: #e6a23c;
+  --color-danger: #f56c6c;
+  --color-info: #909399;
+
+  /* 状态色 */
+  --status-online: #67c23a;
+  --status-offline: #909399;
+  --status-busy: #e6a23c;
+  --status-error: #f56c6c;
+
+  /* 等级色 */
+  --level-bronze: #CD7F32;
+  --level-silver: #C0C0C0;
+  --level-gold: #FFD700;
+  --level-diamond: #B9F6FF;
+  --level-royal: #722ED1;
+
+  /* 背景色 */
+  --bg-primary: #FFFFFF;
+  --bg-secondary: #F5F7FA;
+  --bg-tertiary: #E9ECEF;
+
+  /* 文本色 */
+  --text-primary: #333333;
+  --text-secondary: #666666;
+  --text-tertiary: #999999;
+  --text-placeholder: #CCCCCC;
+
+  /* 阴影 */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.15);
+  --shadow-xl: 0 12px 40px rgba(0, 0, 0, 0.2);
+
+  /* 圆角 */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-round: 50%;
+
+  /* 间距 */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-2xl: 32px;
+  --space-3xl: 48px;
+
+  /* 字体大小 */
+  --font-xs: 12px;
+  --font-sm: 14px;
+  --font-md: 16px;
+  --font-lg: 18px;
+  --font-xl: 20px;
+  --font-2xl: 24px;
+  --font-3xl: 28px;
+  --font-4xl: 32px;
+
+  /* 过渡动画 */
+  --transition-fast: 0.15s ease;
+  --transition-base: 0.3s ease;
+  --transition-slow: 0.5s ease;
+
+  /* Z-index 层级 */
+  --z-dropdown: 1000;
+  --z-sticky: 1020;
+  --z-fixed: 1030;
+  --z-modal-backdrop: 1040;
+  --z-modal: 1050;
+  --z-popover: 1060;
+  --z-tooltip: 1070;
+
+  /* 容器宽度 */
+  --container-sm: 640px;
+  --container-md: 768px;
+  --container-lg: 1024px;
+  --container-xl: 1280px;
+  --container-2xl: 1400px;
+}
+
+/* 功能页面特定样式 */
+.parent-theme {
+  --color-primary: var(--parent-primary);
+  --color-secondary: var(--parent-secondary);
+}
+
+.ranking-theme {
+  --color-primary: var(--ranking-primary);
+  --color-secondary: var(--ranking-secondary);
+}
+
+.pk-theme {
+  --color-primary: var(--pk-primary);
+  --color-secondary: var(--pk-secondary);
+}
+
+.membership-theme {
+  --color-primary: var(--member-primary);
+  --color-secondary: var(--member-secondary);
+}
+
+/* 通用工具类 */
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.flex-column {
+  display: flex;
+  flex-direction: column;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.text-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 响应式断点 */
+@media (max-width: 576px) {
+  :root {
+    --font-base: 14px;
+  }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --font-base: 15px;
+  }
+}
+
+@media (min-width: 992px) {
+  :root {
+    --font-base: 16px;
+  }
+}
+
+/* 动画关键帧 */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+/* 加载状态 */
+.loading-shimmer {
+  background: linear-gradient(
+    90deg,
+    #f0f0f0 25%,
+    #e0e0e0 50%,
+    #f0f0f0 75%
+  );
+  background-size: 1000px 100%;
+  animation: shimmer 2s infinite;
+}
+
+/* 状态标记 */
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.status-dot.online {
+  background: var(--status-online);
+}
+
+.status-dot.offline {
+  background: var(--status-offline);
+}
+
+.status-dot.busy {
+  background: var(--status-busy);
+}
+
+/* 宠物进化阶段颜色 */
+.pet-stage-1 { --pet-color: #FFB6C1; }
+.pet-stage-2 { --pet-color: #FFA500; }
+.pet-stage-3 { --pet-color: #FF6347; }
+.pet-stage-4 { --pet-color: #FF4500; }
+.pet-stage-5 { --pet-color: #DC143C; }
+.pet-stage-6 { --pet-color: #8B0000; }
+
+/* 学科颜色 */
+.subject-chinese {
+  --subject-color: #FF69B4;
+  --subject-bg: linear-gradient(135deg, #FFB6C1 0%, #FF69B4 100%);
+}
+
+.subject-math {
+  --subject-color: #4ECDC4;
+  --subject-bg: linear-gradient(135deg, #4ECDC4 0%, #44A08D 100%);
+}
+
+.subject-english {
+  --subject-color: #FFE66D;
+  --subject-bg: linear-gradient(135deg, #FFE66D 0%, #FFCC5C 100%);
+}
+
+/* 媒体查询混合宏 */
+@mixin respond-to($breakpoint) {
+  @if $breakpoint == "small" {
+    @media (max-width: 576px) {
+      @content;
+    }
+  }
+  @else if $breakpoint == "medium" {
+    @media (max-width: 768px) {
+      @content;
+    }
+  }
+  @else if $breakpoint == "large" {
+    @media (max-width: 992px) {
+      @content;
+    }
+  }
+}

@@ -42,6 +42,56 @@ const routes = [
     name: 'profile',
     component: () => import('../views/Profile/ProfileHome.vue'),
     meta: { requiresAuth: true }
+  },
+  {
+    path: '/wrong-questions',
+    name: 'wrong-questions',
+    component: () => import('../views/WrongQuestionsBook.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/component-demo',
+    name: 'component-demo',
+    component: () => import('../views/ComponentDemo.vue'),
+    meta: { requiresAuth: false }
+  },
+  // P0 功能路由
+  {
+    path: '/parent/dashboard',
+    name: 'parent-dashboard',
+    component: () => import('../views/Parent/Dashboard.vue'),
+    meta: { requiresAuth: true, role: 'parent' }
+  },
+  {
+    path: '/ranking',
+    name: 'ranking',
+    component: () => import('../views/Ranking/RankingList.vue'),
+    meta: { requiresAuth: true }
+  },
+  // P1 功能路由
+  {
+    path: '/pk/lobby',
+    name: 'pk-lobby',
+    component: () => import('../views/PKBattle/PKBattleLobby.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/pk/battle',
+    name: 'pk-battle',
+    component: () => import('../views/PKBattle/PKBattleArena.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/pk/record',
+    name: 'pk-record',
+    component: () => import('../views/PKBattle/PKRecord.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/membership',
+    name: 'membership',
+    component: () => import('../views/Membership/Membership.vue'),
+    meta: { requiresAuth: false }
   }
 ]
 
@@ -56,6 +106,9 @@ router.beforeEach((to, from, next) => {
 
   if (to.meta.requiresAuth && !token) {
     next('/login')
+  } else if (to.meta.role === 'parent') {
+    // 家长端页面可以访问，实际权限在后端验证
+    next()
   } else {
     next()
   }
